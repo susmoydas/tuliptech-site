@@ -1,0 +1,77 @@
+<!doctype html><html><body style="margin:0;background:#ddd"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const q=new URLSearchParams(location.search);const S=q.get('s'),W=+q.get('w'),H=+q.get('h'),seed=+(q.get('seed')||1);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(seed);const rr=(a,b)=>a+(b-a)*R();
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H);renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.55;
+scene.background=new THREE.Color(0xd9d9d8);
+const M=(c,r=.45,m=0,x={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,...x});
+const orange=M(0xff4a0a,.3,0,{clearcoat:.7,clearcoatRoughness:.25});
+const orange2=M(0xff7a3d,.35,0,{clearcoat:.5});
+const peach=M(0xf3c9a4,.5);const cream=M(0xefe3d3,.55);const white=M(0xf3f2f0,.5);const grey=M(0xc9c9c8,.6);const dgrey=M(0xa9a9a8,.6);
+const glass=M(0xffffff,.08,0,{transmission:.95,thickness:.4,ior:1.35,transparent:true});
+function sun(x,y,z,i=2.4,span=14){const l=new THREE.DirectionalLight(0xfff1e0,i);l.position.set(x,y,z);l.castShadow=true;l.shadow.mapSize.set(2048,2048);const c=l.shadow.camera;c.left=-span;c.right=span;c.top=span;c.bottom=-span;c.near=.1;c.far=60;l.shadow.bias=-.0004;l.shadow.radius=6;scene.add(l);return l}
+function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);return m}
+function floor(mat,y=0,s=80){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m}
+let cam;
+const B={
+hero(){
+ scene.background=new THREE.Color(0xc4c4c3);const g=new THREE.Group();scene.add(g);
+ const ring=(s,t,d,mat,z)=>{const sh=new THREE.Shape();sh.moveTo(-s/2,-s/2);sh.lineTo(s/2,-s/2);sh.lineTo(s/2,s/2);sh.lineTo(-s/2,s/2);sh.closePath();const h=s/2-t,p=new THREE.Path();p.moveTo(-h,-h);p.lineTo(-h,h);p.lineTo(h,h);p.lineTo(h,-h);p.closePath();sh.holes.push(p);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2}),mat);m.position.z=z;m.castShadow=m.receiveShadow=true;g.add(m)};
+ const N=15;for(let i=0;i<N;i++){const s=7.2*(1-i*.056);ring(s,.17+.05*(s/7),.5,i%3===1?orange2:(i%5===4?peach:orange),-i*.5)}
+ for(let i=1;i<=4;i++){ring(7.2+i*.9,.38,.45,i%2?grey:white,i*.42)}
+ for(let k=0;k<14;k++){const w=rr(.9,1.8),h=rr(.9,2.4),d=rr(.5,3);const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,.06),k%4===0?peach:(k%3?white:grey));m.position.set(rr(5.2,11),rr(-5,5),rr(-4,1.5));m.rotation.z=rr(-.05,.05);m.castShadow=m.receiveShadow=true;g.add(m)}
+ g.rotation.z=.62;g.rotation.y=-.42;g.rotation.x=.42;
+ sun(-7,11,9,3.0,18);cam=new THREE.PerspectiveCamera(30,W/H,.1,100);cam.position.set(-1.2,3.2,14.5);cam.lookAt(1.6,-.2,-2)},
+band(){
+ scene.background=new THREE.Color(0xc9c9c8);const g=new THREE.Group();scene.add(g);
+ for(let i=-6;i<=6;i++)for(let j=-4;j<=3;j++){const x=i*1.25,z=j*1.25;const h=rr(.25,1.3);
+  const baseMat=R()<.12?cream:white;box(1.05,.12,1.05,baseMat,x,.06,z);
+  const walls=Math.floor(rr(1,4));for(let w=0;w<walls;w++){const side=Math.floor(R()*4);const wh=h*rr(.6,1.4);const t=.05;
+   if(side<2)box(1.05,wh,t,R()<.5?white:grey,x,.12+wh/2,z+(side?.5:-.5));else box(t,wh,1.05,R()<.5?white:grey,x+(side-2?.5:-.5),.12+wh/2,z);
+   if(R()<.35){const edge=side<2?[1.05,.045,.07]:[.07,.045,1.05];const ex=side<2?x:x+(side-2?.5:-.5),ez=side<2?z+(side?.5:-.5):z;box(edge[0],edge[1],edge[2],orange,ex,.12+wh+.02,ez)}}
+  if(R()<.18){const gl=new THREE.Mesh(new THREE.BoxGeometry(.05,rr(.6,1.4),1),glass);gl.position.set(x,.8,z);gl.rotation.y=rr(0,3);scene.add(gl)}
+  if(R()<.1)box(.5,.5,.5,peach,x,.37,z)}
+ const core=box(.6,.6,.6,M(0xff7a2a,.2,0,{emissive:0xff5a1f,emissiveIntensity:1.1,clearcoat:1}),1.2,.45,-.4);
+ const l=new THREE.PointLight(0xff7a2a,18,5);l.position.set(1.2,1,-.4);scene.add(l);
+ floor(grey,0);sun(-6,12,7,2.6,12);
+ const k=H/W*14;cam=new THREE.OrthographicCamera(-7,7,k/2*1.0,-k/2*1.0,.1,100);cam.position.set(9,8.5,9);cam.lookAt(.5,.6,0)},
+streaks(){
+ scene.background=new THREE.Color(0xd8d6d4);const cols=[orange,orange2,M(0xff8f7a,.4),peach,white,dgrey,M(0xf06a63,.3)];
+ for(let i=0;i<150;i++){const len=rr(2,9),w=rr(.05,.32);const m=new THREE.Mesh(new RoundedBoxGeometry(len,w,w*rr(.6,1.4),2,w*.35),cols[Math.floor(R()*cols.length)]);
+  m.position.set(rr(-6,6),rr(-3.5,3.5),rr(-3,2));m.rotation.z=-.42+rr(-.04,.04);m.castShadow=m.receiveShadow=true;scene.add(m)}
+ sun(-5,8,8,2.6,12);cam=new THREE.PerspectiveCamera(32,W/H,.1,100);cam.position.set(0,0,15);cam.lookAt(0,0,0)},
+fins(){
+ scene.background=new THREE.Color(0xe5e1dc);box(30,.5,10,cream,0,5.1,0);
+ for(let i=-18;i<=18;i++){const h=rr(7,10);const geo=new THREE.BoxGeometry(.42,h,2.4,1,16,1);const pos=geo.attributes.position;const col=new Float32Array(pos.count*3);const c1=new THREE.Color(0xfff0e6),c2=new THREE.Color(0xff5a1f),c3=new THREE.Color(0xe83d0c);
+  for(let v=0;v<pos.count;v++){const t=(pos.getY(v)+h/2)/h;const c=t>.55?c1.clone().lerp(c2,(1-t)/.45):c2.clone().lerp(c3,(.55-t)/.55);col.set([c.r,c.g,c.b],v*3)}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.35,clearcoat:.4}));m.position.set(i*.62,5-h/2,0);m.castShadow=m.receiveShadow=true;scene.add(m)}
+ sun(6,9,6,2.4,14);cam=new THREE.PerspectiveCamera(36,W/H,.1,100);cam.position.set(5,-2.5,11);cam.lookAt(0,1.6,0)},
+spheres(){
+ scene.background=new THREE.Color(0xdcd9d6);floor(M(0xe4e1de,.7),0);const mats=[orange,orange2,peach,white,cream,orange];
+ for(let i=0;i<22;i++){const r=rr(.35,1.5);const m=new THREE.Mesh(new THREE.SphereGeometry(r,64,48),mats[Math.floor(R()*mats.length)]);m.position.set(rr(-5,5),r,rr(-3,3));m.castShadow=m.receiveShadow=true;scene.add(m)}
+ const half=new THREE.Mesh(new THREE.SphereGeometry(1.7,64,48,0,Math.PI*2,0,Math.PI/2),orange);half.rotation.x=Math.PI;half.position.set(-1,3.2,.5);half.castShadow=true;scene.add(half);
+ sun(-5,9,6,2.6,12);cam=new THREE.PerspectiveCamera(32,W/H,.1,100);cam.position.set(0,5.5,13);cam.lookAt(0,1,0)},
+rings(){
+ scene.background=new THREE.Color(0xdad7d3);floor(M(0xe2dfdb,.7),0);const mats=[orange,white,orange2,peach,cream];
+ for(let k=0;k<4;k++){const cx=rr(-4,4),cz=rr(-2,2);const n=Math.floor(rr(5,9));let y=0;for(let i=0;i<n;i++){const r=2.2-i*.24-k*.1;const h=rr(.18,.4);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,72),mats[(i+k)%mats.length]);m.position.set(cx,y+h/2,cz);y+=h;m.castShadow=m.receiveShadow=true;scene.add(m)}}
+ sun(-5,10,6,2.6,12);cam=new THREE.PerspectiveCamera(30,W/H,.1,100);cam.position.set(2.5,5,8.5);cam.lookAt(0,.9,0)},
+waves(){
+ scene.background=new THREE.Color(0xf0ded0);const geo=new THREE.PlaneGeometry(30,20,260,180);const p=geo.attributes.position;const col=new Float32Array(p.count*3);const a=new THREE.Color(0xffd9bf),b=new THREE.Color(0xff6a2a),c=new THREE.Color(0xc2310d);const f1=rr(.5,.9),f2=rr(.9,1.6),ph=rr(0,6);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const z=Math.sin(x*f1+y*.35+ph)*.9+Math.sin(x*f2-y*.5)*.35+Math.sin(y*.9+x*.2)*.25;p.setZ(i,z);const t=(z+1.5)/3;const cc=t<.5?a.clone().lerp(b,t*2):b.clone().lerp(c,(t-.5)*2);col.set([cc.r,cc.g,cc.b],i*3)}
+ geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.4,clearcoat:.5,side:THREE.DoubleSide}));m.rotation.x=-1.05;m.rotation.z=rr(-.3,.3);m.castShadow=m.receiveShadow=true;scene.add(m);
+ sun(-4,8,6,2.4,14);cam=new THREE.PerspectiveCamera(34,W/H,.1,100);cam.position.set(0,2,19);cam.lookAt(0,0,0)},
+cubes(){
+ scene.background=new THREE.Color(0xe2dedb);floor(M(0xe9e6e3,.7),0);const mats=[orange,white,peach,orange2,cream,grey];
+ for(let i=0;i<46;i++){const s=rr(.7,1.5);const gx=Math.floor(rr(-3,3)),gz=Math.floor(rr(-2,2));const lvl=Math.floor(R()*3);const m=new THREE.Mesh(new RoundedBoxGeometry(s,s,s,3,.1),mats[Math.floor(R()*mats.length)]);m.position.set(gx*1.5+rr(-.1,.1),s/2+lvl*1.45,gz*1.5+rr(-.1,.1));m.rotation.y=rr(-.25,.25);m.castShadow=m.receiveShadow=true;scene.add(m)}
+ sun(-5,10,7,2.6,14);cam=new THREE.PerspectiveCamera(30,W/H,.1,100);cam.position.set(4.5,6.5,10);cam.lookAt(0,1.3,0)}
+};
+B[S]();renderer.render(scene,cam);window.__done=true;
+</script></body></html>
