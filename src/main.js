@@ -107,57 +107,25 @@ function stats() {
   }
 }
 
-/* ---------- 5. services: pinned 3D prism ---------- */
+/* ---------- 5. services: pinned horizontal track ---------- */
 function services() {
-  const section = $('.services');
-  const faces = $$('.svc-face');
-  const rail = $$('.svc-rail button');
+  const sec = $('.sv'), track = $('.sv-track');
   const mm = gsap.matchMedia();
-  const setRail = (i) => rail.forEach((b, k) => b.classList.toggle('is-active', k === i));
-
   mm.add('(min-width: 1025px) and (prefers-reduced-motion: no-preference)', () => {
-    section.classList.add('svc-anim');
-    const prism = $('.svc-prism');
-    const wrap = $('.svc-wrap');
-    const stageH = () => wrap.getBoundingClientRect().height;
-    const leftW = () => $('.svc-left').getBoundingClientRect().width;
-    const set = () => gsap.set(prism, { z: -stageH() / 2 });
-    set();
-    ScrollTrigger.addEventListener('refreshInit', set);
-
-    const STEP = 1.4;
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section, start: 'top top', end: () => '+=' + Math.round(innerHeight * 4.6), pin: '.svc-pin', scrub: 0.7, invalidateOnRefresh: true,
-        onUpdate: () => setRail(Math.min(3, Math.floor((tl.time() + 0.2) / STEP))),
-      },
-    });
-    faces.forEach((face, i) => {
-      const title = $('.svc-title', face);
-      tl.fromTo(title, { x: 0 }, { x: () => -Math.max(0, title.scrollWidth - leftW() + 70), ease: 'none', duration: STEP }, i * STEP);
-      if (i < faces.length - 1) tl.to(prism, { rotationX: (i + 1) * 90, duration: 0.4, ease: 'power2.inOut' }, i * STEP + 1.0);
-    });
-    gsap.fromTo('.svc-stage', { scale: 0.86, autoAlpha: 0.2 }, { scale: 1, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 10%', scrub: true } });
-
-    const go = (i) => {
-      i = Math.max(0, Math.min(3, i));
-      const st = tl.scrollTrigger;
-      lenis.scrollTo(st.start + ((i * STEP + 0.35) / tl.duration()) * (st.end - st.start), { duration: 1.3 });
-    };
-    const idx = () => Math.min(3, Math.floor((tl.time() + 0.2) / STEP));
-    const onRail = rail.map((b, i) => { const f = () => go(i); b.addEventListener('click', f); return [b, f]; });
-    const up = () => go(idx() - 1), down = () => go(idx() + 1);
-    $('.svc-prev').addEventListener('click', up);
-    $('.svc-next').addEventListener('click', down);
-    return () => {
-      section.classList.remove('svc-anim');
-      ScrollTrigger.removeEventListener('refreshInit', set);
-      onRail.forEach(([b, f]) => b.removeEventListener('click', f));
-      $('.svc-prev').removeEventListener('click', up);
-      $('.svc-next').removeEventListener('click', down);
-      gsap.set([prism, '.svc-title', '.svc-stage'], { clearProps: 'all' });
-    };
+    sec.classList.add('is-anim');
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: '.sv-pin', scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+    tl.to(track, { x: () => -dist(), ease: 'none' }, 0).fromTo('.sv-bar b', { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
+    gsap.from('.sv-card', { y: 60, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 70%' } });
+    return () => { sec.classList.remove('is-anim'); gsap.set([track, '.sv-card'], { clearProps: 'all' }); };
   });
+}
+
+/* ---------- 5b. process: line fills, steps light up ---------- */
+function process() {
+  gsap.fromTo('.pr-line b', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.pr-list', start: 'top 60%', end: 'bottom 60%', scrub: true } });
+  $$('.pr-step').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 62%', onToggle: (s) => el.classList.toggle('on', s.progress > 0 || s.isActive), onLeaveBack: () => el.classList.remove('on'), onEnter: () => el.classList.add('on') }));
+  if (!reduce) gsap.from('.pr-step', { x: 40, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.pr-list', start: 'top 80%' } });
 }
 
 /* ---------- 6. cases accordion ---------- */
@@ -183,10 +151,6 @@ function advantages() {
   if (reduce) return;
   gsap.from('.adv-row article', { y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '.adv-row', start: 'top 88%' } });
   gsap.from('.adv-head > *', { y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.adv-head', start: 'top 88%' } });
-  const loop = (sel, vars) => gsap.to(sel, { ease: 'sine.inOut', repeat: -1, yoyo: true, ...vars });
-  loop('.s1 i:nth-child(1)', { x: 32, duration: 2.4 }); loop('.s1 i:nth-child(2)', { x: -26, y: 14, duration: 2.8 });
-  loop('.s2 b', { y: -8, x: -12, duration: 1.8 }); loop('.s2 i', { rotation: 10, transformOrigin: '50% 0%', duration: 2.4 });
-  loop('.s3 b', { scaleX: 0.55, duration: 1.6 }); loop('.s3 i:nth-child(1)', { x: 10, duration: 1.6 }); loop('.s3 i:nth-child(3)', { x: -10, duration: 1.6 });
 
   const track = $('.marquee-track');
   const unit = track.firstElementChild;
@@ -204,11 +168,11 @@ function serviceModal() {
   const m = $('.svc-modal');
   let last;
   const open = (i) => {
-    const [t, d, list] = data[i];
+    const [t, d, list, img] = data[i];
     last = document.activeElement;
     $('.svcm-n', m).textContent = String(i + 1).padStart(2, '0') + ' / ' + String(data.length).padStart(2, '0');
     $('#svcm-t').textContent = t; $('.svcm-d', m).textContent = d;
-    $('.svcm-img img', m).src = `/img/svc-${i + 1}.webp`; $('.svcm-img img', m).alt = t;
+    $('.svcm-img img', m).src = `/img/${img}.webp`; $('.svcm-img img', m).alt = t;
     $('.svcm-list', m).innerHTML = list.map((x) => `<li>${x}</li>`).join('');
     m.hidden = false; lenis.stop();
     gsap.fromTo('.svcm-backdrop', { opacity: 0 }, { opacity: 1, duration: 0.3 });
@@ -224,7 +188,8 @@ function serviceModal() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) close(); });
 }
 
-intro(); nav(); stats(); services(); cases(); advantages(); serviceModal();
+intro(); stats(); services(); process(); cases(); advantages(); serviceModal();
+nav(); // last, so its triggers account for the pinned sections above
 // recalc once images + fonts have their final size, so pins never land in the wrong place
 const refresh = () => ScrollTrigger.refresh();
 window.addEventListener('load', refresh);
