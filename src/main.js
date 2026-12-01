@@ -1,10 +1,14 @@
 import './styles.css';
 import '@fontsource-variable/manrope';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+const desktop = '(min-width: 1025px) and (prefers-reduced-motion: no-preference)';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,7 +66,9 @@ function revealIntro() {
 
 /* ---------- 2. hero: curtain reveal ---------- */
 function hero() {
-  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: '+=100%', pin: true, pinSpacing: false });
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: '+=100%', pin: true, pinSpacing: false, anticipatePin: 1,
+    // hide the pinned hero once the page has covered it, so its image can never flash behind later sections
+    onLeave: () => gsap.set('.hero', { autoAlpha: 0 }), onEnterBack: () => gsap.set('.hero', { autoAlpha: 1 }) });
   const t = { trigger: '.hero', start: 'top top', end: '+=100%', scrub: true };
   gsap.to('.hero-media > img', { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: t });
   gsap.to('.hero-mark', { scale: 0.6, autoAlpha: 0, ease: 'none', scrollTrigger: { ...t, end: '+=55%' } });
@@ -90,7 +96,7 @@ function stats() {
     const o = { v: 0 }, n = Number(el.dataset.count);
     gsap.to(o, { v: n, duration: 1.8, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v)) });
   };
-  ScrollTrigger.create({ trigger: '.stats', start: 'top 88%', once: true, onEnter: () => $$('[data-count]').forEach(count) });
+  $$('[data-count]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => count(el) }));
   if (!reduce) {
     gsap.to('.stat-card', { y: -8, duration: 3.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
     gsap.to('.talk-card', { y: 8, duration: 3.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
@@ -98,57 +104,48 @@ function stats() {
   }
 }
 
-/* ---------- 5. services: pinned 3D prism ---------- */
-function services() {
-  const section = $('.services');
-  const faces = $$('.svc-face');
-  const rail = $$('.svc-rail button');
+/* ---------- 5. manifesto -> services -> numbers (video-style scenes) ---------- */
+function scenes() {
   const mm = gsap.matchMedia();
-  const setRail = (i) => rail.forEach((b, k) => b.classList.toggle('is-active', k === i));
+  mm.add(desktop, () => {
+    // 5a. manifesto: words light up, then a navy panel zooms open into "Our Services"
+    const words = $$('.mf-h .w');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.manifesto', start: 'top top', end: '+=220%', pin: '.mf-pin', scrub: 0.6, anticipatePin: 1 } });
+    tl.fromTo(words, { opacity: 0.12, yPercent: 30 }, { opacity: 1, yPercent: 0, stagger: 0.12, duration: 0.6, ease: 'power2.out' })
+      .fromTo('.mf-side, .manifesto .mf-kicker', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, '<0.3')
+      .to('.mf-panel-in', { opacity: 1, duration: 0.25 }, '+=0.3')
+      .to('.mf-h, .mf-side, .manifesto .mf-kicker', { scale: 0.92, autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, '<0.1')
+      .to('.mf-panel-in', { clipPath: 'inset(0% 0% round 0px)', duration: 1, ease: 'power3.inOut' }, '<');
 
-  mm.add('(min-width: 1025px) and (prefers-reduced-motion: no-preference)', () => {
-    section.classList.add('svc-anim');
-    const prism = $('.svc-prism');
-    const wrap = $('.svc-wrap');
-    const stageH = () => wrap.getBoundingClientRect().height;
-    const leftW = () => $('.svc-left').getBoundingClientRect().width;
-    const set = () => gsap.set(prism, { z: -stageH() / 2 });
-    set();
-    ScrollTrigger.addEventListener('refreshInit', set);
-
-    const STEP = 1.4;
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section, start: 'top top', end: () => '+=' + Math.round(innerHeight * 4.6), pin: '.svc-pin', scrub: 0.7, invalidateOnRefresh: true,
-        onUpdate: () => setRail(Math.min(3, Math.floor((tl.time() + 0.2) / STEP))),
-      },
+    // 5b. services: cards fly in from depth around the title, then drift past the camera
+    const sec = $('.svc');
+    sec.classList.add('is-anim');
+    const cards = $$('.svc-card');
+    const spots = [[-0.33, -0.18], [0.33, -0.14], [-0.32, 0.2], [0.33, 0.18]];
+    const len = () => '+=' + innerHeight * 4;
+    const stl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: len, pin: '.svc-pin', scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true } });
+    stl.to({}, { duration: 0.35 }, 0);
+    cards.forEach((card, i) => {
+      const [sx, sy] = spots[i];
+      const X = () => sx * innerWidth, Y = () => sy * innerHeight;
+      const at = 0.35 + i * 0.75;
+      stl.fromTo(card, { x: () => X() * 0.15, y: () => Y() * 0.15, scale: 0.25, autoAlpha: 0, rotation: sx > 0 ? 6 : -6 },
+        { x: X, y: Y, scale: 1, autoAlpha: 1, rotation: 0, duration: 0.7, ease: 'power2.out' }, at)
+        .to(card, { x: () => X() * 2.1, y: () => Y() * 2.1, scale: 1.5, autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, at + 1.2);
     });
-    faces.forEach((face, i) => {
-      const title = $('.svc-title', face);
-      tl.fromTo(title, { x: 0 }, { x: () => -Math.max(0, title.scrollWidth - leftW() + 70), ease: 'none', duration: STEP }, i * STEP);
-      if (i < faces.length - 1) tl.to(prism, { rotationX: (i + 1) * 90, duration: 0.4, ease: 'power2.inOut' }, i * STEP + 1.0);
-    });
-    gsap.fromTo('.svc-stage', { scale: 0.86, autoAlpha: 0.2 }, { scale: 1, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 90%', end: 'top 10%', scrub: true } });
+    stl.to('.svc-head', { scale: 0.85, autoAlpha: 0, duration: 0.5 }, '>-0.4');
+    stl.fromTo('.svc-progress b', { scaleX: 0 }, { scaleX: 1, duration: stl.duration() }, 0);
+    gsap.to('.svc-dots', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: len, scrub: true } });
 
-    const go = (i) => {
-      i = Math.max(0, Math.min(3, i));
-      const st = tl.scrollTrigger;
-      lenis.scrollTo(st.start + ((i * STEP + 0.35) / tl.duration()) * (st.end - st.start), { duration: 1.3 });
-    };
-    const idx = () => Math.min(3, Math.floor((tl.time() + 0.2) / STEP));
-    const onRail = rail.map((b, i) => { const f = () => go(i); b.addEventListener('click', f); return [b, f]; });
-    const up = () => go(idx() - 1), down = () => go(idx() + 1);
-    $('.svc-prev').addEventListener('click', up);
-    $('.svc-next').addEventListener('click', down);
-    return () => {
-      section.classList.remove('svc-anim');
-      ScrollTrigger.removeEventListener('refreshInit', set);
-      onRail.forEach(([b, f]) => b.removeEventListener('click', f));
-      $('.svc-prev').removeEventListener('click', up);
-      $('.svc-next').removeEventListener('click', down);
-      gsap.set([prism, '.svc-title', '.svc-stage'], { clearProps: 'all' });
-    };
+    return () => { sec.classList.remove('is-anim'); gsap.set(['.svc-card', '.svc-head', '.mf-panel-in', '.mf-panel-in span', '.mf-h', '.mf-h .w', '.mf-side', '.mf-kicker'], { clearProps: 'all' }); };
   });
+
+  // 5c. numbers: striped bars grow from the floor (all sizes)
+  if (!reduce) {
+    gsap.fromTo('.bar-col', { scaleY: 0 }, { scaleY: 1, ease: 'power3.out', duration: 1.4, stagger: 0.12, scrollTrigger: { trigger: '.bars', start: 'top 80%' } });
+    gsap.from('.bar-label', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.bars', start: 'top 80%' } });
+    gsap.from('.num-head h2', { yPercent: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.numbers', start: 'top 75%' } });
+  }
 }
 
 /* ---------- 6. cases accordion ---------- */
@@ -187,5 +184,9 @@ function advantages() {
   gsap.ticker.add(() => { boost += (1 - boost) * 0.06; x -= 0.7 * boost; const w = half(); if (x <= -w) x += w; track.style.transform = `translate3d(${x}px,0,0)`; });
 }
 
-intro(); hero(); nav(); stats(); services(); cases(); advantages();
-window.addEventListener('load', () => ScrollTrigger.refresh());
+intro(); hero(); nav(); stats(); scenes(); cases(); advantages();
+// recalc once images + fonts have their final size, so pins never land in the wrong place
+const refresh = () => ScrollTrigger.refresh();
+window.addEventListener('load', refresh);
+document.fonts?.ready.then(refresh);
+$$('img').forEach((img) => !img.complete && img.addEventListener('load', refresh, { once: true }));
