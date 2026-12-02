@@ -60,13 +60,15 @@ function reveals() {
   if (reduce) return;
   $$('.big').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
   $$('.label').forEach((l) => gsap.from(l, { x: -14, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 92%' } }));
-  const groups = ['.stat-cards > *', '.logos > *', '.feat-grid > *', '.more-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
+  const groups = ['.stat-cards > *', '.logos > *', '.prod-list > *', '.prod-mob > *','.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
     gsap.from(items, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: items[0].parentElement, start: 'top 85%' } });
   });
-  gsap.from('.quote, .testi-score, .mission-media, .proc-card', { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.about-grid', start: 'top 85%' } });
+  // each block reveals on its own trigger (sharing one trigger left far-away cards half-animated)
+  $$('.quote, .prod-view, .testi-score, .mission-media, .proc-card').forEach((el) =>
+    gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   // showcase: wordmark rises, video slowly zooms
   gsap.fromTo('.sc-word', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: '.showcase', start: 'top 70%', end: 'top 10%', scrub: true } });
   gsap.fromTo('.sc-video', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -126,7 +128,36 @@ function faq() {
   items.forEach((d) => d.addEventListener('toggle', () => { if (d.open) items.forEach((o) => o !== d && (o.open = false)); setTimeout(() => ScrollTrigger.refresh(), 50); }));
 }
 
-hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
+/* products: pick a product on the left, preview + visit button on the right */
+function products() {
+  const items = $$('.pl-item'), panels = $$('.pp');
+  const show = (i) => {
+    items.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+    panels.forEach((p, k) => p.classList.toggle('on', k === i));
+  };
+  items.forEach((b, i) => {
+    b.addEventListener('click', () => show(i));
+    b.addEventListener('mouseenter', () => matchMedia('(hover: hover)').matches && show(i));
+  });
+}
+
+/* section entry: a soft orange light sweeps from the bottom-right to the top-left of the screen */
+function sweep() {
+  if (reduce) return;
+  const light = $('.sweep i');
+  let busy = false;
+  const play = () => {
+    if (busy) return; busy = true;
+    gsap.timeline({ onComplete: () => (busy = false) })
+      .set(light, { x: innerWidth * 1.15, y: innerHeight * 1.15, opacity: 0 })
+      .to(light, { x: -innerWidth * 0.15, y: -innerHeight * 0.25, duration: 1.5, ease: 'power2.inOut' }, 0)
+      .to(light, { opacity: 1, duration: 0.45, ease: 'power1.out' }, 0)
+      .to(light, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 0.9);
+  };
+  $$('main > section:not(.hero), footer').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 70%', onEnter: play }));
+}
+
+products(); sweep(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
 addEventListener('load', refresh);
 document.fonts?.ready.then(refresh);
