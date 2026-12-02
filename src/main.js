@@ -86,8 +86,6 @@ function counters() {
 
 /* process steps light up as you pass them */
 function process() {
-  gsap.fromTo('.proc-line b', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.proc-cards', start: 'top 75%', end: 'bottom 60%', scrub: true } });
-  $$('.pcard').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') }));
 }
 
 /* videos only play while on screen */
@@ -151,8 +149,15 @@ function slides() {
         onLeave: () => gsap.set(sec, { autoAlpha: 0 }), onEnterBack: () => gsap.set(sec, { autoAlpha: 1 }),
       },
     })
-      .fromTo(wipe, { clipPath: 'circle(0% at 100% 100%)' }, { clipPath: 'circle(142% at 100% 100%)', duration: 1, ease: 'sine.inOut' })
+      .fromTo(wipe, { '--r': '0%' }, { '--r': '240%', duration: 1, ease: 'sine.inOut' })
       .to({}, { duration: 1 });
+    // the section rising over the previous one: grows from 90% to full size, corners settle, content lifts in
+    if (i > 0) {
+      const inner = sec.querySelector(':scope > .wrap, :scope > .sc-in');
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: 0.6 } });
+      tl.fromTo(sec, { scale: 0.9, borderTopLeftRadius: 64, borderTopRightRadius: 64 }, { scale: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28 }, 0);
+      if (inner) tl.fromTo(inner, { y: 140, autoAlpha: 0.3 }, { y: 0, autoAlpha: 1 }, 0);
+    }
   });
 }
 
