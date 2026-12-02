@@ -170,11 +170,11 @@ function slides() {
     gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: sec, start: 'bottom bottom', end: () => '+=' + innerHeight * 2.7, pin: true, pinSpacing: false, scrub: 0.9, invalidateOnRefresh: true,
+        trigger: sec, start: 'bottom bottom', end: () => '+=' + innerHeight * 3, pin: true, pinSpacing: false, scrub: 0.9, invalidateOnRefresh: true,
         onLeave: () => gsap.set(sec, { autoAlpha: 0 }), onEnterBack: () => gsap.set(sec, { autoAlpha: 1 }),
       },
     })
-      .to({}, { duration: 0.5 })
+      .to({}, { duration: 0.8 }) // pause so the end of the section can be read before the wipe
       .fromTo(sec.classList.contains('mission') ? {} : wipe, { '--r': '0%' }, { '--r': '260%', duration: 1.2, ease: 'power1.inOut' })
       .to({}, { duration: 1 });
     // the section rising over the previous one: grows from 90% to full size, corners settle, content lifts in

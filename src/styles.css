@@ -690,3 +690,12 @@ a.ft-card:hover{background:#fff;color:var(--ink);border-color:#fff}a.ft-card:hov
 }
 .m-wipe{will-change:opacity}
 @media (max-width: 899px){.sc-row .btn,.foot-cta .btn,.hero-copy .btn{justify-self:start;align-self:flex-start;width:auto!important}}
+
+/* ===== v16: more room at the bottom of each desktop slide ===== */
+@media (min-width: 900px){
+  .slide:not(.hero):not(.showcase):not(.mission):not(.caps){padding-bottom:calc(var(--sec) + 90px)!important}
+  .caps{padding-bottom:calc(var(--sec) + 90px)!important}
+  .mission{padding-bottom:calc(var(--sec)/2 + 40px)!important}
+  .slide-spacer{height:200vh}
+}
+@supports (height:100lvh){@media (min-width: 900px){.slide-spacer{height:200lvh}}}
