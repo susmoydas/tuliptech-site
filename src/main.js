@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
+
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,7 +30,7 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
 /* nav: transparent over the hero, solid after; dark variant over dark sections */
 function nav() {
   const el = $('#nav');
-  ScrollTrigger.create({ trigger: '.hero', start: 'bottom 84px', onEnter: () => el.classList.add('solid'), onLeaveBack: () => el.classList.remove('solid') });
+  ScrollTrigger.create({ trigger: '.about', start: 'top 100px', onEnter: () => el.classList.add('solid'), onLeaveBack: () => el.classList.remove('solid') });
   $$('.dark, .showcase').forEach((sec) => ScrollTrigger.create({
     trigger: sec, start: 'top 42px', end: 'bottom 42px',
     onToggle: (s) => { if (s.isActive) el.classList.add('on-dark'); else if (!$$('.dark, .showcase').some((x) => { const r = x.getBoundingClientRect(); return r.top <= 42 && r.bottom > 42; })) el.classList.remove('on-dark'); },
@@ -50,9 +51,20 @@ function hero() {
   gsap.from('.hero-copy p, .hero-copy .btn', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.45 });
   gsap.from('.hero-card', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.6 });
   gsap.from('.nav > *', { y: -20, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
-  const t = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-  gsap.fromTo('.hero-video', { yPercent: 0, scale: 1.04 }, { yPercent: 18, scale: 1.12, ease: 'none', scrollTrigger: t });
-  gsap.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -80, autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { ...t, end: '60% top' } });
+  // hero stays pinned; orange floods in from the bottom-right corner to the top-left until nothing
+  // of the hero is visible, then the next section slides up over it.
+  const hero = $('.hero');
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: hero, start: 'top top', end: () => '+=' + innerHeight * 2, pin: true, pinSpacing: false, scrub: 0.6, invalidateOnRefresh: true,
+      onLeave: () => gsap.set(hero, { autoAlpha: 0 }), onEnterBack: () => gsap.set(hero, { autoAlpha: 1 }),
+    },
+  });
+  tl.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -60, autoAlpha: 0, duration: 0.45 }, 0)
+    .fromTo('.wipe', { clipPath: 'circle(0% at 100% 100%)' }, { clipPath: 'circle(150% at 100% 100%)', duration: 1, ease: 'power2.in' }, 0)
+    .fromTo('.hero-canvas', { scale: 1 }, { scale: 1.12, duration: 1 }, 0)
+    .to({}, { duration: 1 });
 }
 
 /* scroll reveals */
@@ -60,18 +72,18 @@ function reveals() {
   if (reduce) return;
   $$('.big').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
   $$('.label').forEach((l) => gsap.from(l, { x: -14, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 92%' } }));
-  const groups = ['.stat-cards > *', '.logos > *', '.prod-list > *', '.prod-mob > *','.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
+  const groups = ['.stat-cards > *', '.logos > *', '.pc-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
     gsap.from(items, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: items[0].parentElement, start: 'top 85%' } });
   });
   // each block reveals on its own trigger (sharing one trigger left far-away cards half-animated)
-  $$('.quote, .prod-view, .testi-score, .mission-media, .proc-card').forEach((el) =>
+  $$('.quote, .testi-score, .mission-media, .proc-card').forEach((el) =>
     gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   // showcase: wordmark rises, video slowly zooms
   gsap.fromTo('.sc-word', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: '.showcase', start: 'top 70%', end: 'top 10%', scrub: true } });
-  gsap.fromTo('.sc-video', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.sc-canvas', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.mission-media img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.mission-media', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.foot-word', { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot-word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 }
@@ -128,36 +140,8 @@ function faq() {
   items.forEach((d) => d.addEventListener('toggle', () => { if (d.open) items.forEach((o) => o !== d && (o.open = false)); setTimeout(() => ScrollTrigger.refresh(), 50); }));
 }
 
-/* products: pick a product on the left, preview + visit button on the right */
-function products() {
-  const items = $$('.pl-item'), panels = $$('.pp');
-  const show = (i) => {
-    items.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
-    panels.forEach((p, k) => p.classList.toggle('on', k === i));
-  };
-  items.forEach((b, i) => {
-    b.addEventListener('click', () => show(i));
-    b.addEventListener('mouseenter', () => matchMedia('(hover: hover)').matches && show(i));
-  });
-}
-
-/* section entry: a soft orange light sweeps from the bottom-right to the top-left of the screen */
-function sweep() {
-  if (reduce) return;
-  const light = $('.sweep i');
-  let busy = false;
-  const play = () => {
-    if (busy) return; busy = true;
-    gsap.timeline({ onComplete: () => (busy = false) })
-      .set(light, { x: innerWidth * 1.15, y: innerHeight * 1.15, opacity: 0 })
-      .to(light, { x: -innerWidth * 0.15, y: -innerHeight * 0.25, duration: 1.5, ease: 'power2.inOut' }, 0)
-      .to(light, { opacity: 1, duration: 0.45, ease: 'power1.out' }, 0)
-      .to(light, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 0.9);
-  };
-  $$('main > section:not(.hero), footer').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 70%', onEnter: play }));
-}
-
-products(); sweep(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
+import('./scenes.js').then((m) => m.startScenes()); // three.js loads separately, after the page
+hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
 addEventListener('load', refresh);
 document.fonts?.ready.then(refresh);
