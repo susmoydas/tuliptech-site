@@ -1,5 +1,6 @@
 import './styles.css';
-import '@fontsource-variable/manrope';
+import '@fontsource-variable/inter';
+import '@fontsource/geist-mono/400.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -10,188 +11,123 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+/* smooth scroll */
+const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
 window.__lenis = lenis;
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 
-/* anchor links */
 $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href');
   const target = id === '#top' ? 0 : $(id);
   if (target === null) return;
   e.preventDefault();
-  lenis.scrollTo(target, { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  lenis.scrollTo(target, { offset: id === '#top' ? 0 : -60, duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
 }));
 
-/* ---------- 1. intro / preloader ---------- */
-function intro() {
-  const media = $('.hero-media');
-  const done = () => {
-    media.style.clipPath = 'none';
-    document.documentElement.classList.remove('is-loading');
-    hero();
-    lenis.start();
-    ScrollTrigger.refresh();
-    revealIntro();
-  };
-  if (reduce) { done(); return; }
-  lenis.stop();
-  const vw = innerWidth, vh = innerHeight;
-  const s = { w: 150, h: 150, r: 6 };
-  const clip = () => { media.style.clipPath = `inset(${Math.max(0, (vh - s.h) / 2)}px ${Math.max(0, (vw - s.w) / 2)}px round ${s.r}px)`; };
-  clip();
-  gsap.set('.hero-media > video', { scale: 1.7 });
-  gsap.set('.pre-line > span', { yPercent: 115 });
-  gsap.set('.hero-mark', { autoAlpha: 0, scale: 0.7 });
-  gsap.set('.explore', { autoAlpha: 0, y: 30 });
-  gsap.timeline({ onComplete: done })
-    .to('.pre-line > span', { yPercent: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.1)
-    .to(s, { w: Math.min(vw * 0.34, 420), h: Math.min(vh * 0.4, 300), r: 8, duration: 0.9, ease: 'power3.inOut', onUpdate: clip }, 0.35)
-    .to('.hero-media > video', { scale: 1.35, duration: 0.9, ease: 'power3.inOut' }, 0.35)
-    .to(s, { w: vw - 16, h: vh - 16, r: 4, duration: 0.75, ease: 'power3.inOut', onUpdate: clip }, 1.25)
-    .to('.pre-l', { x: -80, duration: 0.75, ease: 'power3.inOut' }, 1.25)
-    .to('.pre-r', { x: 80, duration: 0.75, ease: 'power3.inOut' }, 1.25)
-    .to(s, { w: vw, h: vh, r: 0, duration: 0.45, ease: 'power2.out', onUpdate: clip }, 2.0)
-    .to('.hero-media > video', { scale: 1, duration: 1.2, ease: 'power3.out' }, 1.25)
-    .to('.hero-mark', { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(1.6)' }, 1.95)
-    .to('.explore', { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }, 2.15);
-}
-function revealIntro() {
-  gsap.from('.intro .ln > span', { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.1, scrollTrigger: { trigger: '.intro', start: 'top 70%' } });
-}
-
-/* ---------- 2. hero: curtain reveal ---------- */
-function hero() {
-  const video = $('.hero-video');
-  const play = () => { const p = video.play(); p && p.catch(() => {}); };
-  // the pinned hero sits under the page; hide it (and pause the video) once covered, show + resume when scrolling back
-  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: '+=100%', pin: true, pinSpacing: false, anticipatePin: 1,
-    onLeave: () => { gsap.set('.hero', { autoAlpha: 0 }); video.pause(); },
-    onEnterBack: () => { gsap.set('.hero', { autoAlpha: 1 }); play(); } });
-  play();
-  const t = { trigger: '.hero', start: 'top top', end: '+=100%', scrub: true };
-  // explicit start values: scrolling back to the top always restores the finished hero, never the preloader state
-  gsap.fromTo('.hero-media > video', { yPercent: 0, scale: 1 }, { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: t });
-  gsap.fromTo('.hero-mark', { scale: 1, autoAlpha: 1 }, { scale: 0.6, autoAlpha: 0, ease: 'none', scrollTrigger: { ...t, end: '+=55%' } });
-  gsap.fromTo('.explore', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40, ease: 'none', scrollTrigger: { ...t, end: '+=35%' } });
-  gsap.fromTo('.hero-text', { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', scrollTrigger: { ...t, end: '+=10%' } });
-  $('.explore').addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo('#about', { duration: 1.6 }); });
-}
-
-/* ---------- 3. nav ---------- */
+/* nav: transparent over the hero, solid after; dark variant over dark sections */
 function nav() {
-  const el = $('.nav');
-  ScrollTrigger.create({ trigger: '.intro', start: 'top 55%', onEnter: () => el.classList.add('in'), onLeaveBack: () => el.classList.remove('in') });
-  $$('[data-theme="dark"]').forEach((sec) => ScrollTrigger.create({ trigger: sec, start: 'top 60px', end: 'bottom 60px', onToggle: (self) => el.classList.toggle('on-dark', self.isActive) }));
-  const links = $$('.nav-links a');
-  $$('section[id]').forEach((sec) => {
-    const link = links.find((l) => l.dataset.s === sec.id);
-    if (!link) return;
-    ScrollTrigger.create({ trigger: sec, start: 'top 45%', end: 'bottom 45%', onToggle: (self) => self.isActive && links.forEach((l) => l.classList.toggle('is-active', l === link)) });
+  const el = $('#nav');
+  ScrollTrigger.create({ trigger: '.hero', start: 'bottom 84px', onEnter: () => el.classList.add('solid'), onLeaveBack: () => el.classList.remove('solid') });
+  $$('.dark, .showcase').forEach((sec) => ScrollTrigger.create({
+    trigger: sec, start: 'top 42px', end: 'bottom 42px',
+    onToggle: (s) => { if (s.isActive) el.classList.add('on-dark'); else if (!$$('.dark, .showcase').some((x) => { const r = x.getBoundingClientRect(); return r.top <= 42 && r.bottom > 42; })) el.classList.remove('on-dark'); },
+  }));
+  // hide on scroll down, show on scroll up
+  let last = 0;
+  lenis.on('scroll', ({ scroll }) => {
+    if (scroll > innerHeight && scroll > last + 4) el.classList.add('hide');
+    else if (scroll < last - 4 || scroll < innerHeight) el.classList.remove('hide');
+    last = scroll;
   });
 }
 
-/* ---------- 4. intro stats ---------- */
-function stats() {
-  const count = (el) => {
-    const o = { v: 0 }, n = Number(el.dataset.count);
-    gsap.to(o, { v: n, duration: 1.8, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v)) });
-  };
-  ScrollTrigger.create({ trigger: '.stats', start: 'top 88%', once: true, onEnter: () => $$('[data-count]').forEach(count) });
-  if (!reduce) {
-    gsap.to('.stat-card', { y: -8, duration: 3.4, ease: 'sine.inOut', repeat: -1, yoyo: true });
-    gsap.to('.talk-card', { y: 8, duration: 3.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
-    gsap.fromTo('.band > img', { yPercent: -8, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true } });
-  }
-}
-
-/* ---------- 5. services: pinned horizontal track ---------- */
-function services() {
-  const sec = $('.sv'), track = $('.sv-track');
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1025px) and (prefers-reduced-motion: no-preference)', () => {
-    sec.classList.add('is-anim');
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: '.sv-pin', scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
-    tl.to(track, { x: () => -dist(), ease: 'none' }, 0).fromTo('.sv-bar b', { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
-    gsap.from('.sv-card', { y: 60, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 70%' } });
-    return () => { sec.classList.remove('is-anim'); gsap.set([track, '.sv-card'], { clearProps: 'all' }); };
-  });
-}
-
-/* ---------- 5b. process: line fills, steps light up ---------- */
-function process() {
-  gsap.fromTo('.pr-line b', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.pr-list', start: 'top 60%', end: 'bottom 60%', scrub: true } });
-  $$('.pr-step').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 62%', onToggle: (s) => el.classList.toggle('on', s.progress > 0 || s.isActive), onLeaveBack: () => el.classList.remove('on'), onEnter: () => el.classList.add('on') }));
-  if (!reduce) gsap.from('.pr-step', { x: 40, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.pr-list', start: 'top 80%' } });
-}
-
-/* ---------- 6. cases accordion ---------- */
-function cases() {
-  const cards = $$('.case');
-  const open = (c) => cards.forEach((k) => { const on = k === c; k.classList.toggle('is-active', on); k.setAttribute('aria-expanded', on); });
-  cards.forEach((c) => {
-    let t;
-    c.addEventListener('mouseenter', () => { if (!matchMedia('(hover: hover) and (min-width: 1025px)').matches) return; clearTimeout(t); t = setTimeout(() => open(c), 180); });
-    c.addEventListener('mouseleave', () => clearTimeout(t));
-    c.addEventListener('focus', () => open(c));
-    c.addEventListener('click', () => open(c));
-    c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); open(c); } });
-  });
-  if (!reduce) gsap.from('.case', { y: 90, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.09, scrollTrigger: { trigger: '.case-row', start: 'top 85%' } });
-  if (!reduce) gsap.from('.cases-head h2 span', { yPercent: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.cases-head', start: 'top 85%' } });
-}
-
-/* ---------- 7. advantages + footer ---------- */
-function advantages() {
-  const row = $('.adv-row');
-  $$('.adv-ctl button').forEach((b, i) => b.addEventListener('click', () => row.scrollBy({ left: i ? 320 : -320, behavior: 'smooth' })));
+/* hero: load-in + subtle parallax (explicit from-values, so scrolling back always restores it) */
+function hero() {
   if (reduce) return;
-  gsap.from('.adv-row article', { y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '.adv-row', start: 'top 88%' } });
-  gsap.from('.adv-head > *', { y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.adv-head', start: 'top 88%' } });
-
-  const track = $('.marquee-track');
-  const unit = track.firstElementChild;
-  while (track.scrollWidth < innerWidth * 3) track.appendChild(unit.cloneNode(true));
-  const half = () => unit.getBoundingClientRect().width;
-  let x = 0, boost = 1;
-  lenis.on('scroll', ({ velocity }) => { boost = 1 + Math.min(Math.abs(velocity) * 0.5, 5); });
-  gsap.ticker.add(() => { boost += (1 - boost) * 0.06; x -= 0.7 * boost; const w = half(); if (x <= -w) x += w; track.style.transform = `translate3d(${x}px,0,0)`; });
+  gsap.from('.hero h1 span', { yPercent: 60, autoAlpha: 0, duration: 1.1, ease: 'power4.out', stagger: 0.1, delay: 0.15 });
+  gsap.from('.hero-copy p, .hero-copy .btn', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.45 });
+  gsap.from('.hero-card', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.6 });
+  gsap.from('.nav > *', { y: -20, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
+  const t = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+  gsap.fromTo('.hero-video', { yPercent: 0, scale: 1.04 }, { yPercent: 18, scale: 1.12, ease: 'none', scrollTrigger: t });
+  gsap.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -80, autoAlpha: 0, ease: 'none', immediateRender: false, scrollTrigger: { ...t, end: '60% top' } });
 }
 
+/* scroll reveals */
+function reveals() {
+  if (reduce) return;
+  $$('.big').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
+  $$('.label').forEach((l) => gsap.from(l, { x: -14, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 92%' } }));
+  const groups = ['.stat-cards > *', '.logos > *', '.feat-grid > *', '.more-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
+  groups.forEach((sel) => {
+    const items = $$(sel);
+    if (!items.length) return;
+    gsap.from(items, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: items[0].parentElement, start: 'top 85%' } });
+  });
+  gsap.from('.quote, .testi-score, .mission-media, .proc-card', { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.about-grid', start: 'top 85%' } });
+  // showcase: wordmark rises, video slowly zooms
+  gsap.fromTo('.sc-word', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: '.showcase', start: 'top 70%', end: 'top 10%', scrub: true } });
+  gsap.fromTo('.sc-video', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.mission-media img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.mission-media', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.foot-word', { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot-word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+}
 
-/* ---------- 8. service details modal ---------- */
-function serviceModal() {
+/* counters */
+function counters() {
+  $$('[data-count]').forEach((el) => ScrollTrigger.create({
+    trigger: el, start: 'top 90%', once: true,
+    onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: +el.dataset.count, duration: 1.8, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(o.v)) }); },
+  }));
+}
+
+/* process steps light up as you pass them */
+function process() {
+  $$('.step').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') }));
+}
+
+/* videos only play while on screen */
+function videos() {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { const p = e.target.play(); p && p.catch(() => {}); } else e.target.pause(); }), { threshold: 0.05 });
+  $$('video').forEach((v) => io.observe(v));
+}
+
+/* service details modal */
+function modal() {
   const data = JSON.parse($('#svc-data').textContent);
-  const m = $('.svc-modal');
+  const icons = Object.fromEntries([...$('#ico-tpl').content.querySelectorAll('[data-k]')].map((n) => [n.dataset.k, n.innerHTML]));
+  const m = $('.modal');
   let last;
   const open = (i) => {
-    const [t, d, list, img] = data[i];
+    const [t, d, list, k] = data[i];
     last = document.activeElement;
-    $('.svcm-n', m).textContent = String(i + 1).padStart(2, '0') + ' / ' + String(data.length).padStart(2, '0');
-    $('#svcm-t').textContent = t; $('.svcm-d', m).textContent = d;
-    $('.svcm-img img', m).src = `/img/${img}.webp`; $('.svcm-img img', m).alt = t;
-    $('.svcm-list', m).innerHTML = list.map((x) => `<li>${x}</li>`).join('');
+    $('.m-ico', m).innerHTML = icons[k] || '';
+    $('.m-n', m).textContent = `Service ${String(i + 1).padStart(2, '0')} / ${String(data.length).padStart(2, '0')}`;
+    $('#m-t').textContent = t; $('.m-d', m).textContent = d;
+    $('.m-list', m).innerHTML = list.map((x) => `<li>${x}</li>`).join('');
     m.hidden = false; lenis.stop();
-    gsap.fromTo('.svcm-backdrop', { opacity: 0 }, { opacity: 1, duration: 0.3 });
-    gsap.fromTo('.svcm-box', { y: 40, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' });
-    $('.svcm-x', m).focus();
+    gsap.fromTo('.m-back', { opacity: 0 }, { opacity: 1, duration: 0.3 });
+    gsap.fromTo('.m-box', { y: 40, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' });
+    $('.m-x', m).focus();
   };
   const close = () => {
-    gsap.to('.svcm-box', { y: 30, opacity: 0, duration: 0.25 });
-    gsap.to('.svcm-backdrop', { opacity: 0, duration: 0.25, onComplete: () => { m.hidden = true; lenis.start(); last && last.focus(); } });
+    gsap.to('.m-box', { y: 24, opacity: 0, duration: 0.22 });
+    gsap.to('.m-back', { opacity: 0, duration: 0.22, onComplete: () => { m.hidden = true; lenis.start(); last && last.focus(); } });
   };
-  $$('.svc-more').forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.d))));
+  $$('.svc').forEach((b) => b.addEventListener('click', () => open(+b.dataset.d)));
   $$('[data-close]', m).forEach((b) => b.addEventListener('click', close));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) close(); });
 }
 
-intro(); stats(); services(); process(); cases(); advantages(); serviceModal();
-nav(); // last, so its triggers account for the pinned sections above
-// recalc once images + fonts have their final size, so pins never land in the wrong place
+/* faq: only one open at a time */
+function faq() {
+  const items = $$('.qa');
+  items.forEach((d) => d.addEventListener('toggle', () => { if (d.open) items.forEach((o) => o !== d && (o.open = false)); setTimeout(() => ScrollTrigger.refresh(), 50); }));
+}
+
+hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
-window.addEventListener('load', refresh);
+addEventListener('load', refresh);
 document.fonts?.ready.then(refresh);
 $$('img').forEach((img) => !img.complete && img.addEventListener('load', refresh, { once: true }));
