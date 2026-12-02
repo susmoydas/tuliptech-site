@@ -8,11 +8,14 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
+ScrollTrigger.clearScrollMemory('manual');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* smooth scroll */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
 window.__lenis = lenis;
 lenis.on('scroll', ScrollTrigger.update);
@@ -35,13 +38,6 @@ function nav() {
     trigger: sec, start: 'top 42px', end: 'bottom 42px',
     onToggle: (s) => { if (s.isActive) el.classList.add('on-dark'); else if (!$$('.dark, .showcase').some((x) => { const r = x.getBoundingClientRect(); return r.top <= 42 && r.bottom > 42; })) el.classList.remove('on-dark'); },
   }));
-  // hide on scroll down, show on scroll up
-  let last = 0;
-  lenis.on('scroll', ({ scroll }) => {
-    if (scroll > innerHeight && scroll > last + 4) el.classList.add('hide');
-    else if (scroll < last - 4 || scroll < innerHeight) el.classList.remove('hide');
-    last = scroll;
-  });
 }
 
 /* hero: load-in + subtle parallax (explicit from-values, so scrolling back always restores it) */
@@ -155,7 +151,7 @@ function slides() {
     // the section rising over the previous one: grows from 90% to full size, corners settle, content lifts in
     if (i > 0) {
       const inner = sec.querySelector(':scope > .wrap, :scope > .sc-in');
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: 0.6 } });
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top bottom', end: () => (sec.offsetHeight >= innerHeight ? 'top top' : 'bottom bottom'), scrub: 0.6, invalidateOnRefresh: true } });
       tl.fromTo(sec, { scale: 0.9, borderTopLeftRadius: 64, borderTopRightRadius: 64 }, { scale: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28 }, 0);
       if (inner) tl.fromTo(inner, { y: 140, autoAlpha: 0.3 }, { y: 0, autoAlpha: 1 }, 0);
     }
@@ -183,6 +179,6 @@ function clock() {
 
 clock(); bgVideos(); slides(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
-addEventListener('load', refresh);
+addEventListener('load', () => { lenis.scrollTo(0, { immediate: true }); window.scrollTo(0, 0); refresh(); });
 document.fonts?.ready.then(refresh);
 $$('img').forEach((img) => !img.complete && img.addEventListener('load', refresh, { once: true }));
