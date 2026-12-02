@@ -133,7 +133,7 @@ function slides() {
     const wipe = document.createElement('div');
     wipe.className = 'wipe';
     wipe.setAttribute('aria-hidden', 'true');
-    sec.appendChild(wipe);
+    if (!sec.classList.contains('mission')) sec.appendChild(wipe); // Mission hands over to Capabilities without the orange wipe
     const spacer = document.createElement('div');
     spacer.className = 'slide-spacer';
     sec.after(spacer);
@@ -146,13 +146,13 @@ function slides() {
       },
     })
       .to({}, { duration: 0.5 })
-      .fromTo(wipe, { '--r': '0%' }, { '--r': '260%', duration: 1.2, ease: 'power1.inOut' })
+      .fromTo(sec.classList.contains('mission') ? {} : wipe, { '--r': '0%' }, { '--r': '260%', duration: 1.2, ease: 'power1.inOut' })
       .to({}, { duration: 1 });
     // the section rising over the previous one: grows from 90% to full size, corners settle, content lifts in
     if (i > 0) {
       const inner = sec.querySelector(':scope > .wrap, :scope > .sc-in');
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top bottom', end: () => (sec.offsetHeight >= innerHeight ? 'top top' : 'bottom bottom'), scrub: 0.6, invalidateOnRefresh: true } });
-      tl.fromTo(sec, { scale: 0.9, borderTopLeftRadius: 64, borderTopRightRadius: 64 }, { scale: 1, borderTopLeftRadius: 28, borderTopRightRadius: 28 }, 0);
+      tl.fromTo(sec, { scale: 0.9, borderTopLeftRadius: 64, borderTopRightRadius: 64 }, { scale: 1, borderTopLeftRadius: 0, borderTopRightRadius: 0 }, 0); // square once it fills the screen, so no corner gaps
       if (inner) tl.fromTo(inner, { y: 140, autoAlpha: 0.3 }, { y: 0, autoAlpha: 1 }, 0);
     }
   });
