@@ -51,20 +51,8 @@ function hero() {
   gsap.from('.hero-copy p, .hero-copy .btn', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.45 });
   gsap.from('.hero-card', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.6 });
   gsap.from('.nav > *', { y: -20, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
-  // hero stays pinned; orange floods in from the bottom-right corner to the top-left until nothing
-  // of the hero is visible, then the next section slides up over it.
-  const hero = $('.hero');
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: hero, start: 'top top', end: () => '+=' + innerHeight * 2, pin: true, pinSpacing: false, scrub: 0.6, invalidateOnRefresh: true,
-      onLeave: () => gsap.set(hero, { autoAlpha: 0 }), onEnterBack: () => gsap.set(hero, { autoAlpha: 1 }),
-    },
-  });
-  tl.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -60, autoAlpha: 0, duration: 0.45 }, 0)
-    .fromTo('.wipe', { clipPath: 'circle(0% at 100% 100%)' }, { clipPath: 'circle(150% at 100% 100%)', duration: 1, ease: 'power2.in' }, 0)
-    .fromTo('.hero-canvas', { scale: 1 }, { scale: 1.12, duration: 1 }, 0)
-    .to({}, { duration: 1 });
+  gsap.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -60, autoAlpha: 0, ease: 'none', immediateRender: false,
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + innerHeight * 0.5, scrub: 0.6 } });
 }
 
 /* scroll reveals */
@@ -72,18 +60,18 @@ function reveals() {
   if (reduce) return;
   $$('.big').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
   $$('.label').forEach((l) => gsap.from(l, { x: -14, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 92%' } }));
-  const groups = ['.stat-cards > *', '.logos > *', '.pc-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.steps > *', '.team-grid > *', '.faq-list > *', '.foot-cols > *'];
+  const groups = ['.stat-cards > *', '.logos > *', '.pc-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.proc-cards > *', '.team-list > *', '.faq-list > *', '.foot-cols > *'];
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
     gsap.from(items, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: items[0].parentElement, start: 'top 85%' } });
   });
   // each block reveals on its own trigger (sharing one trigger left far-away cards half-animated)
-  $$('.quote, .testi-score, .mission-media, .proc-card').forEach((el) =>
+  $$('.quote, .testi-score, .mission-media').forEach((el) =>
     gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   // showcase: wordmark rises, video slowly zooms
   gsap.fromTo('.sc-word', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: '.showcase', start: 'top 70%', end: 'top 10%', scrub: true } });
-  gsap.fromTo('.sc-canvas', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.sc-video', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.mission-media img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.mission-media', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.foot-word', { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot-word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 }
@@ -98,7 +86,8 @@ function counters() {
 
 /* process steps light up as you pass them */
 function process() {
-  $$('.step').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') }));
+  gsap.fromTo('.proc-line b', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.proc-cards', start: 'top 75%', end: 'bottom 60%', scrub: true } });
+  $$('.pcard').forEach((s) => ScrollTrigger.create({ trigger: s, start: 'top 65%', onEnter: () => s.classList.add('on'), onLeaveBack: () => s.classList.remove('on') }));
 }
 
 /* videos only play while on screen */
@@ -140,8 +129,43 @@ function faq() {
   items.forEach((d) => d.addEventListener('toggle', () => { if (d.open) items.forEach((o) => o !== d && (o.open = false)); setTimeout(() => ScrollTrigger.refresh(), 50); }));
 }
 
-import('./scenes.js').then((m) => m.startScenes()); // three.js loads separately, after the page
-hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
+
+/* slides: when a section ends, it stays put while orange floods the screen from the bottom-right
+   corner to the top-left; then the next section slides up over it like the next slide. */
+function slides() {
+  const list = $$('.slide');
+  list.forEach((sec, i) => {
+    sec.style.zIndex = String(i + 1);
+    const wipe = document.createElement('div');
+    wipe.className = 'wipe';
+    wipe.setAttribute('aria-hidden', 'true');
+    sec.appendChild(wipe);
+    const spacer = document.createElement('div');
+    spacer.className = 'slide-spacer';
+    sec.after(spacer);
+    if (reduce) return;
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: sec, start: 'bottom bottom', end: () => '+=' + innerHeight * 2, pin: true, pinSpacing: false, scrub: 0.9, invalidateOnRefresh: true,
+        onLeave: () => gsap.set(sec, { autoAlpha: 0 }), onEnterBack: () => gsap.set(sec, { autoAlpha: 1 }),
+      },
+    })
+      .fromTo(wipe, { clipPath: 'circle(0% at 100% 100%)' }, { clipPath: 'circle(142% at 100% 100%)', duration: 1, ease: 'sine.inOut' })
+      .to({}, { duration: 1 });
+  });
+}
+
+/* background videos: lighter file on small screens */
+function bgVideos() {
+  const small = matchMedia('(max-width: 760px)').matches;
+  $$('video.bgv').forEach((v) => {
+    v.src = small ? v.dataset.srcM : v.dataset.src;
+    v.addEventListener('playing', () => v.classList.add('ready'), { once: true });
+  });
+}
+
+bgVideos(); slides(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
 addEventListener('load', refresh);
 document.fonts?.ready.then(refresh);

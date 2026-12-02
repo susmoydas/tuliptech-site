@@ -355,3 +355,49 @@ figcaption strong,.m-person strong{display:block;font-size:14px;font-weight:500}
 @media(max-width:1024px){.pc-grid{grid-template-columns:1fr 1fr}.team-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.pc-grid,.team-grid{grid-template-columns:1fr 1fr}.pc-grid{grid-template-columns:1fr}.hero{padding:6px}.hero-frame{border-radius:18px;height:calc(100svh - 12px)}}
 @media(max-width:640px){.nav .btn{background:none;padding:0;height:auto}}
+
+/* ===== v8 ===== */
+/* slides + corner wipe */
+.slide{position:relative}
+.slide:not(.hero){border-radius:28px 28px 0 0;box-shadow:0 -24px 50px -24px rgba(0,0,0,.28)}
+.foot{position:relative;z-index:50;border-radius:28px 28px 0 0}
+.slide-spacer{height:100vh;height:100svh;pointer-events:none}
+.wipe{position:absolute;inset:auto 0 0 0;height:100vh;height:100svh;z-index:20;pointer-events:none;
+  background:linear-gradient(315deg,#ff4a0a 0%,#ff5a1f 30%,#ff7a3d 60%,#ffa26b 100%);clip-path:circle(0% at 100% 100%);will-change:clip-path}
+.slide:not(.hero) .wipe{border-radius:0}
+.about{margin-top:0;box-shadow:0 -24px 50px -24px rgba(0,0,0,.28)}
+.hero-spacer{display:none}
+/* background videos */
+.hero-video,.sc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.bgv.ready{opacity:1}
+.hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.12) 30%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.78) 100%)}
+.showcase:after{background:linear-gradient(180deg,rgba(11,11,11,.75),rgba(11,11,11,.15) 30%,rgba(11,11,11,.25) 60%,rgba(11,11,11,.9))}
+/* hero corner card: white card, image + text side by side */
+.hero-card{flex-direction:row;align-items:stretch;width:min(420px,40vw);padding:8px;gap:0;background:#fff;border-radius:18px;margin-right:0}
+.hc-img{flex:none;width:44%;border-radius:12px;overflow:hidden}.hc-img img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0}
+.hc-txt{background:none;padding:12px 14px 10px 18px;gap:10px;border-radius:0}
+.hc-txt small{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+.hc-txt strong{font-size:17px;line-height:1.25}
+/* process: step cards */
+.proc-line{height:2px;background:var(--line);border-radius:2px;margin-bottom:22px;overflow:hidden}.proc-line b{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+.proc-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pcard{background:#fff;border-radius:22px;padding:28px;min-height:260px;display:flex;flex-direction:column;gap:10px;border:1px solid transparent;transition:background .45s,color .45s,border-color .3s}
+.pcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto;padding-bottom:40px}
+.pcard-ico{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;font-size:22px;transition:background .45s,border-color .45s,color .45s}
+.pcard-n{font-family:var(--mono);font-size:13px;color:var(--grey)}
+.pcard h3{font-size:22px;letter-spacing:-.03em}.pcard p{font-size:14.5px;line-height:1.5;color:var(--grey-d);max-width:340px;transition:color .45s}
+.pcard.on{background:var(--ink);color:#fff}.pcard.on p{color:#a9a9a9}.pcard.on .pcard-ico{background:#fff;color:var(--ink);border-color:#fff}
+/* team: editorial list */
+.team-list{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(30px,5vw,80px);border-top:1px solid var(--line-d)}
+.trow{display:grid;grid-template-columns:48px 1fr auto;align-items:baseline;gap:16px;padding:26px 0;border-bottom:1px solid var(--line-d);transition:padding .35s cubic-bezier(.2,.7,.2,1)}
+.trow:hover{padding-left:10px}
+.tr-n{font-family:var(--mono);font-size:12px;color:#6a6a6a}
+.trow strong{font-size:clamp(18px,1.6vw,24px);font-weight:500;letter-spacing:-.025em}
+.trow small{font-size:14px;color:#8d8d8d;text-align:right}
+.trow:hover strong{color:var(--accent)}
+/* fewer gradients */
+figcaption i,.avs i,.m-person i{background:#2a2a2a}
+.light figcaption i{background:var(--ink)}
+.testi-score .avs i{background:#333}
+@media(max-width:1024px){.proc-cards{grid-template-columns:1fr 1fr}.team-list{grid-template-columns:1fr}.hero-card{width:min(420px,100%)}}
+@media(max-width:640px){.proc-cards{grid-template-columns:1fr}.trow{grid-template-columns:36px 1fr;row-gap:4px}.trow small{grid-column:2;text-align:left}.slide:not(.hero),.foot{border-radius:20px 20px 0 0}}
