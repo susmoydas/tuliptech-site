@@ -128,6 +128,13 @@ function faq() {
    corner to the top-left; then the next section slides up over it like the next slide. */
 function slides() {
   const list = $$('.slide');
+  // phones/tablets: no pinning (it fights the mobile address bar and shifts tap targets);
+  // sections stack with rounded tops and rise in gently instead
+  if (!matchMedia('(min-width: 900px)').matches) {
+    document.documentElement.classList.add('no-pin');
+    if (!reduce) list.forEach((sec, i) => { if (i > 0) gsap.from(sec, { y: 60, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 95%' } }); });
+    return;
+  }
   list.forEach((sec, i) => {
     sec.style.zIndex = String(i + 1);
     const wipe = document.createElement('div');
