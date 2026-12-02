@@ -132,7 +132,29 @@ function slides() {
   // sections stack with rounded tops and rise in gently instead
   if (!matchMedia('(min-width: 900px)').matches) {
     document.documentElement.classList.add('no-pin');
-    if (!reduce) list.forEach((sec, i) => { if (i > 0) gsap.from(sec, { y: 60, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 95%' } }); });
+    if (reduce) return;
+    // a short orange wash (bottom-right to top-left) each time a new section arrives while scrolling down
+    const wash = document.createElement('div');
+    wash.className = 'm-wipe';
+    wash.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(wash);
+    let busy = false;
+    const play = () => {
+      if (busy) return; busy = true;
+      gsap.timeline({ onComplete: () => (busy = false) })
+        .set(wash, { '--r': '0%', opacity: 1 })
+        .to(wash, { '--r': '250%', duration: 0.7, ease: 'power2.inOut' })
+        .to(wash, { opacity: 0, duration: 0.45, ease: 'power1.out' }, '+=0.05');
+    };
+    list.forEach((sec, i) => {
+      if (i === 0) return;
+      gsap.from(sec, { y: 70, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 95%' } });
+      if (!sec.classList.contains('caps')) ScrollTrigger.create({ trigger: sec, start: 'top 75%', onEnter: play });
+    });
+    // touch screens have no hover: highlight cards as they pass the middle of the screen
+    $$('.pcard, .svc, .tcard, .pc, .caps article').forEach((el) => ScrollTrigger.create({
+      trigger: el, start: 'top 60%', end: 'bottom 40%', toggleClass: 'in-view',
+    }));
     return;
   }
   list.forEach((sec, i) => {

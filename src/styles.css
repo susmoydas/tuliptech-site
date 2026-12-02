@@ -644,3 +644,31 @@ a.ft-card:hover{background:#fff;color:var(--ink);border-color:#fff}a.ft-card:hov
   .nav .nav-cta>span:first-child{display:none!important}.nav .nav-cta{padding:0 4px}
   .caps-grid{grid-template-columns:1fr}
 }
+
+/* ===== v14: phones, round 2 ===== */
+@media (max-width: 899px){
+  /* generous breathing room at the bottom of every section, small overlap only */
+  .slide:not(.hero){margin-top:-20px;border-radius:22px 22px 0 0!important}
+  .slide:not(.hero):not(.showcase):not(.mission):not(.caps){padding-top:88px!important;padding-bottom:128px!important}
+  .mission{padding-top:88px!important;padding-bottom:72px!important}
+  .caps{padding-top:56px!important;padding-bottom:128px!important}
+  .sc-in{padding-bottom:84px}
+  .foot{padding-top:100px!important}
+  /* compact CTAs */
+  .nav .nav-cta,.nav.solid .nav-cta{height:40px;padding:0 3px 0 12px;gap:8px;font-size:13px;border-radius:11px}
+  .nav .nav-cta .arr{width:34px;height:34px;border-radius:9px}
+  .hero-copy .btn,.sc-row .btn,.foot-cta .btn{width:auto;justify-content:flex-start}
+  .btn-lg{height:52px;font-size:14.5px}.btn-lg .arr{width:42px;height:42px}
+  .foot-cta h2{font-size:30px}
+  /* touch interactions: things react when they reach the middle of the screen */
+  .pcard.in-view{background:var(--ink);color:#fff}.pcard.in-view p{color:#a9a9a9}.pcard.in-view .pcard-ico{background:#fff;color:var(--ink);border-color:#fff}
+  .svc.in-view .svc-ico{background:var(--accent);border-color:var(--accent);transform:rotate(-8deg) scale(1.06)}
+  .svc.in-view{background:var(--ink-2)}
+  .tcard.in-view img{filter:none}
+  .pc.in-view .pc-img img{filter:none}
+  .caps article.in-view .cap-ico{background:var(--accent);border-color:var(--accent);transform:rotate(-8deg) scale(1.06)}
+  .btn:active,.pc-btn:active,.svc:active{transform:scale(.97)}
+}
+/* phone section transition: orange washes over from the bottom-right, then clears */
+.m-wipe{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;--r:0%;
+  background:radial-gradient(circle at 100% 100%,#ff4a0a 0%,#ff5418 calc(var(--r)*.3),#ff6c31 calc(var(--r)*.52),rgba(255,134,80,.84) calc(var(--r)*.67),rgba(255,160,115,.5) calc(var(--r)*.8),rgba(255,182,142,.17) calc(var(--r)*.91),rgba(255,195,160,0) var(--r))}
