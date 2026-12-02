@@ -434,3 +434,42 @@ figcaption i,.avs i,.m-person i{background:#2a2a2a}
 .faq-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 @media(max-width:1024px){.sec-head{grid-template-columns:1fr;gap:18px}.sec-head .label{margin-top:0}.team-grid{grid-template-columns:repeat(3,1fr)}.faq-list{grid-template-columns:1fr}}
 @media(max-width:640px){.team-grid{grid-template-columns:1fr 1fr}}
+
+/* ===== v10 ===== */
+/* wipe: taller than the viewport so it always reaches the very top; very soft edge */
+.wipe{height:calc(100lvh + 240px);height:calc(100vh + 240px)}
+@supports (height:100lvh){.wipe{height:calc(100lvh + 240px)}}
+.wipe{background:radial-gradient(circle at 100% 100%,
+  #ff4a0a 0%,#ff5317 calc(var(--r)*.30),#ff5f22 calc(var(--r)*.48),#ff6f33 calc(var(--r)*.62),
+  rgba(255,128,70,.92) calc(var(--r)*.72),rgba(255,145,95,.7) calc(var(--r)*.81),rgba(255,165,120,.42) calc(var(--r)*.89),
+  rgba(255,180,140,.16) calc(var(--r)*.95),rgba(255,190,150,0) var(--r))}
+.slide-spacer{height:170vh}
+@supports (height:100lvh){.slide-spacer{height:170lvh}}
+/* services grid: no gaps, so hover fills the whole cell */
+.svc-grid{gap:0!important}
+/* hero: light overlay for readable text */
+.hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 30%,rgba(0,0,0,.38) 55%,rgba(0,0,0,.82) 100%)}
+/* wordmark: one colour, one weight */
+.wm{font-weight:600;letter-spacing:-.05em}.wm sup{font-weight:500;opacity:.6;margin-left:2px}
+.wordmark{gap:10px}.wordmark .tulip{width:36px;height:36px}
+/* team photos */
+.tcard img{object-position:50% 20%;filter:grayscale(1) contrast(1.05)}
+.tcard:hover img{filter:grayscale(0)}
+.tcard{background:#2a2a2a}
+/* footer */
+.foot{padding:var(--sec) 0 28px}
+.ft-top{margin-bottom:var(--head-gap)}
+.ft-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.ft-card{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:22px;background:#1c1c1c;border:1px solid #262626;min-height:220px;transition:background .35s,border-color .35s}
+.ft-card .label{color:#8d8d8d}
+.ft-card strong{font-size:clamp(20px,1.8vw,28px);font-weight:500;letter-spacing:-.03em;line-height:1.2;margin-top:auto;word-break:break-word}
+.ft-card em{font-style:normal;font-size:14px;color:#8d8d8d}.ft-card em b{color:#fff;font-weight:500}
+a.ft-card:hover{background:#fff;color:var(--ink);border-color:#fff}a.ft-card:hover em,a.ft-card:hover .label{color:#6d6d6d}
+.ft-mail{background:var(--accent);border-color:var(--accent)}.ft-mail .label,.ft-mail em{color:rgba(255,255,255,.8)}.ft-mail .label i{background:#fff}
+.ft-bar{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:clamp(60px,9vh,100px);padding:26px 0;border-top:1px solid #262626;border-bottom:1px solid #262626}
+.ft-logo{font-size:26px}.ft-logo .tulip{width:28px;height:28px}
+.ft-links,.ft-social{display:flex;gap:24px;flex-wrap:wrap;font-size:14px;color:#cfcfcf}.ft-links a:hover,.ft-social a:hover{color:var(--accent)}
+.copy{padding-top:22px}.copy a:hover{color:#fff}
+@media(max-width:1024px){.ft-grid{grid-template-columns:1fr}.ft-card{min-height:170px}}
+.foot{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end}.foot>.wrap{width:min(100% - 2*var(--pad),1440px)}
+.ft-top h2 span{color:#6a6a6a}

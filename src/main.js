@@ -51,8 +51,9 @@ function hero() {
   gsap.from('.hero-copy p, .hero-copy .btn', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.45 });
   gsap.from('.hero-card', { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.6 });
   gsap.from('.nav > *', { y: -20, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
-  gsap.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -60, autoAlpha: 0, ease: 'none', immediateRender: false,
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + innerHeight * 0.5, scrub: 0.6 } });
+  // hero copy stays readable during the pause and fades only while the orange wipe passes
+  gsap.fromTo('.hero-in', { y: 0, autoAlpha: 1 }, { y: -40, autoAlpha: 0, ease: 'none', immediateRender: false,
+    scrollTrigger: { trigger: '.hero', start: () => 'top+=' + innerHeight * 0.6 + ' top', end: () => '+=' + innerHeight * 0.8, scrub: 0.6 } });
 }
 
 /* scroll reveals */
@@ -60,7 +61,7 @@ function reveals() {
   if (reduce) return;
   $$('.big').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
   $$('.label').forEach((l) => gsap.from(l, { x: -14, autoAlpha: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 92%' } }));
-  const groups = ['.stat-cards > *', '.logos > *', '.pc-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.proc-cards > *', '.team-list > *', '.faq-list > *', '.foot-cols > *'];
+  const groups = ['.stat-cards > *', '.logos > *', '.pc-grid > *', '.svc-grid > *', '.caps-grid > *', '.nums > *', '.proc-cards > *', '.team-list > *', '.faq-list > *', '.ft-grid > *'];
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
@@ -73,7 +74,6 @@ function reveals() {
   gsap.fromTo('.sc-word', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: '.showcase', start: 'top 70%', end: 'top 10%', scrub: true } });
   gsap.fromTo('.sc-video', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.fromTo('.mission-media img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.mission-media', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.fromTo('.foot-word', { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot-word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 }
 
 /* counters */
@@ -145,11 +145,12 @@ function slides() {
     gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: sec, start: 'bottom bottom', end: () => '+=' + innerHeight * 2, pin: true, pinSpacing: false, scrub: 0.9, invalidateOnRefresh: true,
+        trigger: sec, start: 'bottom bottom', end: () => '+=' + innerHeight * 2.7, pin: true, pinSpacing: false, scrub: 0.9, invalidateOnRefresh: true,
         onLeave: () => gsap.set(sec, { autoAlpha: 0 }), onEnterBack: () => gsap.set(sec, { autoAlpha: 1 }),
       },
     })
-      .fromTo(wipe, { '--r': '0%' }, { '--r': '240%', duration: 1, ease: 'sine.inOut' })
+      .to({}, { duration: 0.5 })
+      .fromTo(wipe, { '--r': '0%' }, { '--r': '260%', duration: 1.2, ease: 'power1.inOut' })
       .to({}, { duration: 1 });
     // the section rising over the previous one: grows from 90% to full size, corners settle, content lifts in
     if (i > 0) {
@@ -167,10 +168,20 @@ function bgVideos() {
   $$('video.bgv').forEach((v) => {
     v.src = small ? v.dataset.srcM : v.dataset.src;
     v.addEventListener('playing', () => v.classList.add('ready'), { once: true });
+    const rate = parseFloat(v.dataset.rate || '1');
+    const setRate = () => { v.defaultPlaybackRate = rate; v.playbackRate = rate; };
+    setRate(); v.addEventListener('loadedmetadata', setRate); v.addEventListener('play', setRate);
   });
 }
 
-bgVideos(); slides(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
+function clock() {
+  const el = $('.ams-time'); if (!el) return;
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit' });
+  const tick = () => (el.textContent = f.format(new Date()));
+  tick(); setInterval(tick, 30000);
+}
+
+clock(); bgVideos(); slides(); hero(); reveals(); counters(); process(); videos(); modal(); faq(); nav();
 const refresh = () => ScrollTrigger.refresh();
 addEventListener('load', refresh);
 document.fonts?.ready.then(refresh);
