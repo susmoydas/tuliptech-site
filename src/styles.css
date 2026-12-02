@@ -672,3 +672,21 @@ a.ft-card:hover{background:#fff;color:var(--ink);border-color:#fff}a.ft-card:hov
 /* phone section transition: orange washes over from the bottom-right, then clears */
 .m-wipe{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:0;--r:0%;
   background:radial-gradient(circle at 100% 100%,#ff4a0a 0%,#ff5418 calc(var(--r)*.3),#ff6c31 calc(var(--r)*.52),rgba(255,134,80,.84) calc(var(--r)*.67),rgba(255,160,115,.5) calc(var(--r)*.8),rgba(255,182,142,.17) calc(var(--r)*.91),rgba(255,195,160,0) var(--r))}
+
+/* ===== v15: phones, round 3 ===== */
+@media (max-width: 899px){
+  .hero-in{bottom:72px}
+  .hero-shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.15) 35%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.85) 100%)}
+  .sc-in{padding-bottom:110px;gap:22px}
+  .sc-row{gap:14px;padding-top:18px}
+  .sc-row .btn{height:44px;font-size:13.5px;padding-left:14px;gap:10px}.sc-row .btn .arr{width:36px;height:36px}
+  .testi-row{gap:16px}
+  .testi-score{padding:24px}
+  .testi-track-wrap{margin:0 -20px;padding:0 20px;mask-image:none}
+  .testi-track{gap:12px}
+  .t{width:270px;min-height:220px}
+  .nums{margin-top:56px;padding-bottom:8px}
+  .faq-list{gap:10px}
+}
+.m-wipe{will-change:opacity}
+@media (max-width: 899px){.sc-row .btn,.foot-cta .btn,.hero-copy .btn{justify-self:start;align-self:flex-start;width:auto!important}}

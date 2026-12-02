@@ -143,8 +143,8 @@ function slides() {
       if (busy) return; busy = true;
       gsap.timeline({ onComplete: () => (busy = false) })
         .set(wash, { '--r': '0%', opacity: 1 })
-        .to(wash, { '--r': '250%', duration: 0.7, ease: 'power2.inOut' })
-        .to(wash, { opacity: 0, duration: 0.45, ease: 'power1.out' }, '+=0.05');
+        .to(wash, { '--r': '260%', duration: 1.5, ease: 'sine.inOut' })
+        .to(wash, { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, '-=0.25');
     };
     list.forEach((sec, i) => {
       if (i === 0) return;
